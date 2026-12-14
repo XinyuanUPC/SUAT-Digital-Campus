@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深圳理工大学数字校园 · SUAT Digital Campus</title>
+<meta name="description" content="浏览深圳理工大学光明主校区的三维重建，下载 Blender 模型与校园漫游视频。">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5vw;max-width:1440px;color:#221f29;background:#faf9f7;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+a{color:#602f70;text-underline-offset:4px}
+header,footer,.intro,nav,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:78px;border-bottom:1px solid #dedbe0;font-size:14px}
+header strong{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:-.3px}
+header strong:before{content:"";background:#68346f;width:15px;height:15px;transform:rotate(45deg);box-shadow:inset 0 0 0 4px #68346f,inset 0 0 0 6px #faf9f7}
+header a,nav a{text-decoration:none;font-weight:600}
+.intro{margin:40px 0 29px;align-items:flex-end;flex-wrap:wrap}
+h1{font-size:clamp(28px,3.4vw,48px);line-height:1.23;letter-spacing:-.045em;margin:0 0 10px}
+p{margin:0;color:#625e68}
+nav{gap:10px;flex-wrap:wrap}
+nav a{border:1px solid #68346f;padding:11px 17px;border-radius:7px;font-size:14px}
+nav a:first-child,nav a:hover{background:#602d6a;color:white}
+nav a:hover{box-shadow:0 3px 9px #46215424}
+figure{margin:0}
+#hero{display:block;border-radius:10px;overflow:hidden;background:#e4e6e8}
+#hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.bar{padding:15px 0}
+#count{color:#71687b;font-variant-numeric:tabular-nums;font-size:13px}
+button{cursor:pointer;font:inherit;background:none;color:inherit;border:0;padding:0}
+.controls button{border-radius:50%;border:1px solid #d6d1d9;width:38px;height:38px;font-size:20px}
+.controls button:hover{background:#ece4ef}
+#strip{display:flex;gap:9px;overflow:auto;padding:4px 3px 10px;scrollbar-width:thin}
+#strip button{flex:1 0 78px;border-radius:5px;overflow:hidden;opacity:.75}
+#strip img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+#strip button[aria-current=true]{outline:2px solid #642d71;outline-offset:2px;opacity:1}
+#strip button:hover{opacity:1}
+footer{margin:30px 0 42px;padding-top:22px;border-top:1px solid #dedbe0;flex-wrap:wrap;font-size:14px}
+@media(max-width:780px){header{height:62px}.intro{margin:26px 0 20px;gap:18px}p{font-size:14px}nav a{padding:10px 12px;font-size:13px}.controls{gap:9px}header strong{font-size:14px}footer{gap:8px}}
+</style>
+</head>
+<body>
+<header><strong>SUAT Digital Campus</strong><a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus">GitHub ↗</a></header>
+<main>
+<div class="intro">
+<div><h1>深圳理工大学数字校园</h1><p>用 Blender 和 Python 重建光明主校区，沿着中央湖和风雨长廊逛逛校园。</p></div>
+<nav aria-label="下载">
+<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.8.0/SUAT_v08.blend">↓ Blender 模型</a>
+<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.8.0/SUAT_v08_Flight.mp4">↓ 漫游视频 · 76 秒</a>
+</nav>
+</div>
+<figure aria-label="校园渲染图">
+<a id="hero" href="images/V08_Lake.jpg" target="_blank" rel="noopener"><img src="images/V08_Lake.jpg" alt="中央湖"></a>
+<figcaption class="bar"><strong id="caption" aria-live="polite">中央湖</strong>
+<div class="controls"><span id="count"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div></figcaption>
+<div id="strip"></div>
+</figure>
+</main>
+<footer><p>发现和实景不一样的地方？欢迎<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/issues">提出建议</a>，或直接提交修改，一起完善校园。</p><p>非官方重建 · V08</p></footer>
+<script>
+const photos=[['Lake','中央湖'],['Gate','主入口'],['Tianxuan','天璇楼'],['College','书院中庭'],['Loop','风雨长廊'],['Link','硕博公寓连廊'],['Apartments','硕博公寓'],['Tianshu4','天枢 4 号楼'],['Research','学研楼'],['East','天枢组团'],['Overview','校园全景']];
+const el=id=>document.getElementById(id),strip=el('strip'),hero=el('hero');
+let current=0;
+function show(index){
+ current=(index+photos.length)%photos.length;
+ const [file,label]=photos[current];
+ hero.href=hero.firstElementChild.src='images/V08_'+file+'.jpg';
+ hero.firstElementChild.alt=el('caption').textContent=label;
+ el('count').textContent=String(current+1).padStart(2,'0')+' / '+photos.length;
+ Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-current',String(i===current)));
+ const selected=strip.children[current];
+ strip.scrollLeft+=selected.getBoundingClientRect().left-strip.getBoundingClientRect().left+(selected.clientWidth-strip.clientWidth)/2;
+}
+photos.forEach(([file,label],i)=>{
+ const b=document.createElement('button'),img=new Image();
+ img.src='images/V08_'+file+'.jpg';img.alt=label;b.append(img);b.onclick=()=>show(i);strip.append(b);
+});
+el('prev').onclick=()=>show(current-1);
+el('next').onclick=()=>show(current+1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='ArrowRight')show(current+1);
+ if(e.key==='ArrowLeft')show(current-1);
+});
+show(0);
+</script>
+</body>
+</html>
