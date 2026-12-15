@@ -35,35 +35,35 @@ button{cursor:pointer;font:inherit;background:none;color:inherit;border:0;paddin
 #strip button[aria-current=true]{outline:2px solid #642d71;outline-offset:2px;opacity:1}
 #strip button:hover{opacity:1}
 footer{margin:30px 0 42px;padding-top:22px;border-top:1px solid #dedbe0;flex-wrap:wrap;font-size:14px}
-@media(max-width:780px){header{height:62px}.intro{margin:26px 0 20px;gap:18px}p{font-size:14px}nav a{padding:10px 12px;font-size:13px}.controls{gap:9px}header strong{font-size:14px}footer{gap:8px}}
+@media(max-width:780px){header{height:62px}.intro{margin:26px 0 20px;gap:18px}p{font-size:14px}nav a{padding:10px 10px;font-size:13px}.controls{gap:9px}header strong{font-size:14px}footer{gap:8px}}
 </style>
 </head>
 <body>
 <header><strong>SUAT Digital Campus</strong><a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus">GitHub ↗</a></header>
 <main>
 <div class="intro">
-<div><h1>深圳理工大学数字校园</h1><p>用 Blender 和 Python 重建光明主校区，沿着中央湖和风雨长廊逛逛校园。</p></div>
-<nav aria-label="下载">
-<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.8.0/SUAT_v08.blend">↓ Blender 模型</a>
-<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.8.0/SUAT_v08_Flight.mp4">↓ 漫游视频 · 76 秒</a>
+<div><h1>深圳理工大学数字校园</h1><p>从校门到中央湖，跟着三个长镜头逛逛光明主校区。</p></div>
+<nav aria-label="下载 V10">
+<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.10.0/SUAT_v10.blend" title="下载 Blender 模型，约 21 MB">↓ Blender 模型</a>
+<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/download/v0.10.0/SUAT_v10_Campus_Tour.mp4" title="下载 1080p 视频，约 537 MB">↓ 漫游视频 · 1:54</a>
 </nav>
 </div>
 <figure aria-label="校园渲染图">
-<a id="hero" href="images/V08_Lake.jpg" target="_blank" rel="noopener"><img src="images/V08_Lake.jpg" alt="中央湖"></a>
+<a id="hero" href="images/V10_Lake.jpg" target="_blank" rel="noopener"><img src="images/V10_Lake.jpg" alt="中央湖"></a>
 <figcaption class="bar"><strong id="caption" aria-live="polite">中央湖</strong>
 <div class="controls"><span id="count"></span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div></figcaption>
 <div id="strip"></div>
 </figure>
 </main>
-<footer><p>发现和实景不一样的地方？欢迎<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/issues">提出建议</a>，或直接提交修改，一起完善校园。</p><p>非官方重建 · V08</p></footer>
+<footer><p>发现和实景不一样的地方？欢迎<a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/issues">提出建议</a>，或直接提交修改，一起完善校园。</p><p>非官方重建 · <a href="https://github.com/XinyuanUPC/SUAT-Digital-Campus/releases/tag/v0.10.0">V10</a></p></footer>
 <script>
-const photos=[['Lake','中央湖'],['Gate','主入口'],['Tianxuan','天璇楼'],['College','书院中庭'],['Loop','风雨长廊'],['Link','硕博公寓连廊'],['Apartments','硕博公寓'],['Tianshu4','天枢 4 号楼'],['Research','学研楼'],['East','天枢组团'],['Overview','校园全景']];
+const photos=[["Lake", "中央湖"], ["Gate", "主入口"], ["Tianxuan", "天璇楼"], ["TianxuanView", "从天璇楼远眺"], ["Library", "图书馆"], ["Aerial", "湖岸与步行桥"], ["Sports", "开阳运动场"], ["Hills", "书院与后山"], ["Tianshu", "天枢组团与风雨长廊"], ["Overview", "校园全景"]];
 const el=id=>document.getElementById(id),strip=el('strip'),hero=el('hero');
 let current=0;
 function show(index){
  current=(index+photos.length)%photos.length;
  const [file,label]=photos[current];
- hero.href=hero.firstElementChild.src='images/V08_'+file+'.jpg';
+ hero.href=hero.firstElementChild.src='images/V10_'+file+'.jpg';
  hero.firstElementChild.alt=el('caption').textContent=label;
  el('count').textContent=String(current+1).padStart(2,'0')+' / '+photos.length;
  Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-current',String(i===current)));
@@ -72,7 +72,7 @@ function show(index){
 }
 photos.forEach(([file,label],i)=>{
  const b=document.createElement('button'),img=new Image();
- img.src='images/V08_'+file+'.jpg';img.alt=label;b.append(img);b.onclick=()=>show(i);strip.append(b);
+ img.src='images/V10_'+file+'.jpg';img.alt=label;b.append(img);b.onclick=()=>show(i);strip.append(b);
 });
 el('prev').onclick=()=>show(current-1);
 el('next').onclick=()=>show(current+1);

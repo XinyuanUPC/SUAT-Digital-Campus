@@ -1,6 +1,7 @@
 import re,struct
 P=ptr
-libdir=r'D:\blender5\blender.shared'
+from pathlib import Path
+libdir=str(Path(b.app.binary_path).parent / 'blender.shared')
 av=c.CDLL(libdir+r'\avcodec-61.dll');au=c.CDLL(libdir+r'\avutil-59.dll');sw=c.CDLL(libdir+r'\swscale-8.dll')
 def call(lib,n,r,types,*a):return api(lib,n,r,*types)(*a)
 def checked(n):
@@ -18,10 +19,10 @@ class Movie:
  def __init__(self,path,w,h,fps):
   self.w=w;self.h=h;self.fps=fps;self.path=path;self.f=open(path,'wb');self.sizes=[];self.sync=[];self.index=0
   self.f.write(box('ftyp',b'isom'+be(512)+b'isomiso2avc1mp41'))
-  self.begin=self.f.tell();self.f.write(bytes(32768));self.pos=self.f.tell();self.f.write(be(0)+b'mdat')
+  self.begin=self.f.tell();self.f.write(bytes(65536));self.pos=self.f.tell();self.f.write(be(0)+b'mdat')
   co=call(av,'avcodec_find_encoder_by_name',P,[S],b'libx264')
   self.ctx=ctx=call(av,'avcodec_alloc_context3',P,[P],co)
-  for key,val in [('video_size',f'{w}x{h}'),('pixel_format','yuv420p'),('time_base',f'1/{fps}'),('g','90'),('bf','0'),('threads','6'),('preset','veryfast'),('crf','17.5'),('x264-params',f'vbv-maxrate=30000:vbv-bufsize=40000:repeat-headers=1:annexb=1:bframes=0:fps={fps}/1:rc-lookahead=12:colorprim=bt709:transfer=bt709:colormatrix=bt709')]:
+  for key,val in [('video_size',f'{w}x{h}'),('pixel_format','yuv420p'),('time_base',f'1/{fps}'),('g','150'),('bf','0'),('threads','6'),('preset','veryfast'),('crf','17.5'),('x264-params',f'vbv-maxrate=40500:vbv-bufsize=54000:repeat-headers=1:annexb=1:bframes=0:fps={fps}/1:rc-lookahead=12:colorprim=bt709:transfer=bt709:colormatrix=bt709')]:
    n=call(au,'av_opt_set',I,[P,S,S,I],ctx,key.encode(),str(val).encode(),1)
    if n<0:print('option',key,n,flush=True)
    checked(n)
@@ -72,4 +73,3 @@ class Movie:
   self.f.seek(self.begin);self.f.write(box('moov',mv+box('trak',tk+box('mdia',md+box('minf',head+box('stbl',st))))))
   self.f.write(box('free',bytes(self.pos-self.f.tell()-8)))
   self.f.close();print('encoded',n,len(self.sync),end,flush=True)
-

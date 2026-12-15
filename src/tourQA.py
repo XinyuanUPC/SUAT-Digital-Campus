@@ -1,5 +1,5 @@
 import ctypes as c,os,sys,struct,time
-folder=r'D:\blender5\blender.shared'
+folder=os.environ['BLENDER_SHARED']
 dll=os.add_dll_directory(folder)
 P=c.c_void_p;I=c.c_int;S=c.c_char_p
 def api(lib,n,r,*a):
@@ -58,13 +58,11 @@ while True:
     c.memmove(c.addressof(grid)+4*((ix//cols*ph+row)*pw*cols+pw*(ix%cols)),c.addressof(buf)+row*w*4,w*4)
   n+=1
  if result<0:break
-print('decoded',n,flush=True)
-assert n==st.count and abs(st.dur*st.num/st.den-n/30)<.0001
+print('decoded',n,'mean frame change',statistics.mean(d for d,i in peak),'transition peaks',[max(d for d,i in peak if a-5<=i<=a+65) for a in (1500,3240)],flush=True)
+assert n==st.count and abs(st.dur*st.num/st.den-n/60)<.0001
 print('sampled_luma_range',min(values),max(values),'strongest cuts',sorted(peak,reverse=True)[:15])
-assert n==2280
+assert n==6840
 w,h=pw*3,ph*len(wanted)//3
-with open('qa8.bmp','wb') as o:
+with open('tourQA.bmp','wb') as o:
  o.write(struct.pack('<2sIHHIIiiHHIIiiII',b'BM',54+w*h*4,0,0,54,40,w,-h,1,32,0,w*h*4,2835,2835,0,0))
  o.write(grid.raw)
-
-

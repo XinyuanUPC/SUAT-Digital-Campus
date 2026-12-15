@@ -4,7 +4,7 @@ void main(){P=pos;N=norm;C=col;gl_Position=mvp*vec4(pos,1);}
 """
 sh=program(vs,"void main(){}")
 scene=program(vs,"""in vec3 P,N;flat in vec4 C;out vec4 frag;
-uniform mat4 sunVP,mvp;uniform vec3 toSun,eye;uniform sampler2DShadow shadowMap;uniform sampler2D reflected;uniform int mirror;
+uniform mat4 sunVP,mvp;uniform vec3 toSun,eye;uniform sampler2DShadow shadowMap;uniform sampler2D reflected;uniform int mirror;uniform vec3 clock_s;
 float hash(vec2 v){vec3 p=fract(vec3(v.xyx)*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float noise(vec2 v){vec2 i=floor(v),s=fract(v);s=s*s*(3.-2.*s);return mix(mix(hash(i),hash(i+vec2(1,0)),s.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),s.x),s.y);}
 float sunlight(vec3 n){
@@ -26,7 +26,7 @@ void main(){
  if(mat==5)al*=vec3(.84,.94,.88)*(.76+.25*noise(P.xy*.11)+.16*noise(P.xy*.77)+.12*noise(P.xy*3.1));
  if(mat==7)al*=.93+.11*noise(P.xy*1.3);
  vec3 sky=vec3(.193,.257,.341)*(.75+.25*n.z);
- vec3 direct=vec3(1.53,1.31,1.04)*nl*sun;
+ vec3 direct=vec3(1.56,1.32,1.06)*nl*sun;
  vec3 color=al*(sky+direct+.044);
  if(mat==3||mat==6){
   vec3 rr=reflect(-v,n);
@@ -37,14 +37,14 @@ void main(){
  vec3 z=tone(color);
  if(mirror==0&&(mat==1||mat==2)){
   vec2 p=P.xy*vec2(.66,1.5);
-  float dy=noise(p*2.)+.5*noise(p*3.77)+.32*noise(p*7.)-.91;
+  float dy=noise(p*2.+clock_s.x*vec2(.16,.23))+.5*noise(p*3.77-clock_s.x*vec2(.4,.18))+.32*noise(p*7.+clock_s.x*vec2(-.21,.27))-.91;
   vec4 pos=mvp*vec4(P,1);vec2 uv=pos.xy/pos.w*.5+.5;
   vec3 re=texture(reflected,uv+vec2(dy*.002,dy*.006)).rgb;
   float f=pow(1.-clamp(v.z,0.,1.),2.);
   if(mat==1)z=mix(vec3(.124,.426,.466)*(.69+.31*sun)+dy*.037,re,.22+f*.68);
   else z=z*(1.+dy*.094);
  }
- float dist=length(eye-P);float air=1.-exp(-.000136*max(dist-45.,0.));
+ float dist=length(eye-P);float air=1.-exp(-.00018*max(dist-45.,0.));
  z=mix(z,vec3(.872,.91,.938),air);
  frag=vec4(z,1.);
 }""")
@@ -82,9 +82,9 @@ def setup(width,height,factor=1.5,aa=4):
  global W,H,X,Y,full,resolved,final,reflection
  W=width;H=height;X=int(W*factor);Y=int(H*factor)
  full=surface(X,Y,aa);resolved=surface(X,Y);final=surface(W,H);reflection=surface(W,H)
-def render(eye,focus,lens):
+def render(eye,focus,lens,sec=0):
  proj=perspective(lens,W/H);proj[2]=[0,0,0,.68];M=proj@look(eye,focus)
- UseProgram(scene);uniform(scene,'sunVP',light);vector(scene,'toSun',sunvec);tex(scene,'shadowMap',shadow[2],0)
+ UseProgram(scene);vector(scene,'clock_s',[sec,0.,0.]);uniform(scene,'sunVP',light);vector(scene,'toSun',sunvec);tex(scene,'shadowMap',shadow[2],0)
  Enable(2929);ClearColor(.835,.89,.917,1.)
  for mir in (1,0):
   target=reflection if mir else full
@@ -101,5 +101,3 @@ def render(eye,focus,lens):
  err=GetError()
  if err:raise RuntimeError(err)
  return img
-
-
