@@ -17,12 +17,12 @@ blender -b SUAT_v10.blend --python-exit-code 1 -P reopen10.py
 blender -b SUAT_v10.blend --python-exit-code 1 -P tourMovie.py
 ```
 
-生成 `SUAT_v10_Campus_Tour.mp4`，全长 1 分 54 秒，1920 × 1080，60 帧/秒。三段长镜头的路径在 `tour.py` 中，两个转场各重叠 1 秒。模型内的 42 号相机保留了早期分镜版，核对它的轨迹时使用 `flight10.py`。
+生成 `SUAT_v10_Campus_Tour.mp4`，全长 30 秒，1920 × 1080，60 帧/秒。三段镜头的路径和剪辑时间在 `tour.py` 中。从第 0 帧开始计数，第 257 帧从天璇楼直接切到中央湖，第 561 帧切到运动场。模型内的 42 号相机保留了早期分镜版，核对它的轨迹时使用 `flight10.py`。
 
 视频脚本在 Windows 上使用 OpenGL 和 Blender 自带的 FFmpeg 动态库。`tourEnc.py` 从 Blender 安装目录查找 avcodec 61、avutil 59 和 swscale 8。可选的 `tourQA.py` 还需要 avformat 61。用独立 Python 检查视频前，将环境变量 `BLENDER_SHARED` 指向对应的 `blender.shared` 文件夹。
 
 ```sh
-python tourQA.py SUAT_v10_Campus_Tour.mp4 0 1500 1530 1559 3000 3240 3270 3300 6839
+python tourQA.py SUAT_v10_Campus_Tour.mp4 0 256 257 300 560 561 900 1350 1799
 ```
 
 ## 静帧
